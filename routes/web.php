@@ -18,3 +18,11 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+use App\Http\Controllers\Organizer\EventController;
+
+Route::middleware(['auth', 'role:organizer'])
+    ->prefix('organizer')
+    ->name('organizer.')
+    ->group(function () {
+        Route::resource('events', EventController::class)->except(['show']);
+    });
