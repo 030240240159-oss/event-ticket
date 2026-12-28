@@ -62,6 +62,14 @@ class EventController extends Controller
 
         $data = $request->safe()->except('cover_image');
 
+        // Sự kiện đã duyệt mà bị sửa thì phải duyệt lại (BR-05)
+        $wasPublished = in_array($event->status, ['approved', 'published']);
+
+        if ($wasPublished) {
+            $data['status'] = 'pending';
+            $data['reject_reason'] = null;
+        }
+
         if ($request->hasFile('cover_image')) {
             if ($event->cover_image) {
                 Storage::disk('public')->delete($event->cover_image);
@@ -71,8 +79,12 @@ class EventController extends Controller
 
         $event->update($data);
 
+        $message = $wasPublished
+            ? 'Đã cập nhật sự kiện. Sự kiện đã được đưa về trạng thái chờ duyệt.'
+            : 'Đã cập nhật sự kiện.';
+
         return redirect()->route('organizer.events.index')
-            ->with('success', 'Đã cập nhật sự kiện.');
+            ->with('success', $message);
     }
 
     public function destroy(Event $event)
@@ -91,5 +103,21 @@ class EventController extends Controller
 
         return redirect()->route('organizer.events.index')
             ->with('success', 'Đã xóa sự kiện.');
+    }
+
+    public function submit(Event $event)
+    {
+        $this->authorize('update', $event);
+
+        if (! in_array($event->status, ['draft', 'rejected'])) {
+            return back()->with('error', 'Chỉ có thể gửi duyệt khi sự kiện đang nháp hoặc bị từ chối.');
+        }
+
+        $event->update([
+            'status' => 'pending',
+            'reject_reason' => null,
+        ]);
+
+        return back()->with('success', 'Đã gửi sự kiện để Admin duyệt.');
     }
 }

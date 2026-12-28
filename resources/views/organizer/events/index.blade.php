@@ -29,13 +29,26 @@
                     </thead>
                     <tbody>
                         @forelse ($events as $event)
-                            <tr class="border-b">
+                            <tr class="border-b align-top">
                                 <td class="py-2 pr-4">{{ $event->title }}</td>
                                 <td class="py-2 pr-4">{{ $event->category->name }}</td>
                                 <td class="py-2 pr-4">{{ $event->start_time->format('d/m/Y H:i') }}</td>
-                                <td class="py-2 pr-4">{{ $event->status }}</td>
-                                <td class="py-2 flex gap-3">
+                                <td class="py-2 pr-4">
+                                    {{ $event->status }}
+                                    @if ($event->status === 'rejected' && $event->reject_reason)
+                                        <div class="text-xs text-red-600 mt-1">Lý do: {{ $event->reject_reason }}</div>
+                                    @endif
+                                </td>
+                                <td class="py-2 flex gap-3 items-start">
                                     <a href="{{ route('organizer.events.edit', $event) }}" class="text-blue-600 underline">Sửa</a>
+
+                                    @if (in_array($event->status, ['draft', 'rejected']))
+                                        <form method="POST" action="{{ route('organizer.events.submit', $event) }}">
+                                            @csrf
+                                            <button type="submit" class="text-green-600 underline">Gửi duyệt</button>
+                                        </form>
+                                    @endif
+
                                     <form method="POST" action="{{ route('organizer.events.destroy', $event) }}"
                                         onsubmit="return confirm('Xóa sự kiện này?')">
                                         @csrf

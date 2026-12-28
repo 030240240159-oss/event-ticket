@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\EventApprovalController;
+use App\Http\Controllers\Organizer\EventController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,12 +19,22 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
-use App\Http\Controllers\Organizer\EventController;
-
 Route::middleware(['auth', 'role:organizer'])
     ->prefix('organizer')
     ->name('organizer.')
     ->group(function () {
         Route::resource('events', EventController::class)->except(['show']);
+        Route::post('events/{event}/submit', [EventController::class, 'submit'])
+            ->name('events.submit');
     });
+
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('events', [EventApprovalController::class, 'index'])->name('events.index');
+        Route::post('events/{event}/approve', [EventApprovalController::class, 'approve'])->name('events.approve');
+        Route::post('events/{event}/reject', [EventApprovalController::class, 'reject'])->name('events.reject');
+    });
+
+require __DIR__.'/auth.php';
