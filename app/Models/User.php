@@ -45,4 +45,19 @@ class User extends Authenticatable
     {
         return $this->role === 'customer';
     }
+    
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function organizerProfile()
+    {
+        return $this->hasOne(OrganizerProfile::class);
+    }
+
+    public function events()
+    {
+        return $this->hasMany(Event::class, 'organizer_id');
+    }
 }
