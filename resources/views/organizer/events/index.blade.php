@@ -41,7 +41,7 @@
                                 </td>
                                 <td class="py-2 flex gap-3 items-start">
                                     <a href="{{ route('organizer.events.edit', $event) }}" class="text-blue-600 underline">Sửa</a>
-
+				    <a href="{{ route('organizer.ticket-types.create', $event) }}" class="text-purple-600 underline">Thêm vé</a>
                                     @if (in_array($event->status, ['draft', 'rejected']))
                                         <form method="POST" action="{{ route('organizer.events.submit', $event) }}">
                                             @csrf

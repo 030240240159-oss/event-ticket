@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Organizer\TicketTypeController;
 use App\Http\Controllers\Admin\EventApprovalController;
 use App\Http\Controllers\Organizer\EventController;
 use App\Http\Controllers\ProfileController;
@@ -26,6 +26,17 @@ Route::middleware(['auth', 'role:organizer'])
         Route::resource('events', EventController::class)->except(['show']);
         Route::post('events/{event}/submit', [EventController::class, 'submit'])
             ->name('events.submit');
+
+        Route::get('events/{event}/ticket-types/create', [TicketTypeController::class, 'create'])
+            ->name('ticket-types.create');
+        Route::post('events/{event}/ticket-types', [TicketTypeController::class, 'store'])
+            ->name('ticket-types.store');
+        Route::get('events/{event}/ticket-types/{ticketType}/edit', [TicketTypeController::class, 'edit'])
+            ->name('ticket-types.edit');
+        Route::put('events/{event}/ticket-types/{ticketType}', [TicketTypeController::class, 'update'])
+            ->name('ticket-types.update');
+        Route::delete('events/{event}/ticket-types/{ticketType}', [TicketTypeController::class, 'destroy'])
+            ->name('ticket-types.destroy');
     });
 
 Route::middleware(['auth', 'role:admin'])
